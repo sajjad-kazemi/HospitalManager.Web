@@ -4,7 +4,7 @@ export interface Admission {
 }
 export interface Department { id: string; name: string; code: string }
 export interface MedicalRecord { id: string; reason: string; notes: string | null; createdAt: string }
-export interface Workflow { id: string; status: number; reason: string; requestedAt: string; fromDepartmentId?: string; toDepartmentId?: string }
+export interface Workflow { admissionId: string; id: string; status: number; reason: string; requestedAt: string; completedAt?: string | null; fromDepartmentId?: string; toDepartmentId?: string }
 export interface HistoryEntry { id: string; step: string; toStatus: string; performedAt: string }
 export const admissionStates = ["پیش‌نویس", "فعال", "ترخیص‌شده"];
 export const workflowStates = ["درخواست‌شده", "تأییدشده", "تکمیل‌شده", "ردشده"];

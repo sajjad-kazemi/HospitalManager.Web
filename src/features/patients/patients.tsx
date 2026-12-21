@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Registration } from "./registration";
+import { usePermissions } from "@/features/clinical/queries";
+import { PatientForm } from "./registration";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardPlus, Search, UsersRound, X } from "lucide-react";
@@ -49,13 +50,19 @@ export function Patients() {
     setPage(1);
   }
 
+  const can=usePermissions();
+  const visibleColumns: Column<Patient>[] = can("Receptionist")
+    ? [...columns, { key:"actions", header:"عملیات", cell:patient=><PatientForm patient={patient}/> }]
+    : columns;
   const total = query.data?.totalCount;
   return <div className="page-content">
     <PageHeader featured title="بیماران" description="پروندهٔ بیماران را بر اساس نام، کد ملی یا جنسیت پیدا کنید."
-      icon={ClipboardPlus} action={<Registration />} aside={total !== undefined && <div className="hero-metric">
+      icon={ClipboardPlus} action={<PatientForm />} aside={total !== undefined && <div className="hero-metric">
         <UsersRound size={20} aria-hidden /><div><strong>{persianDigits(total)}</strong><span>پرونده در نتایج</span></div>
       </div>} />
-    <DataTable title="فهرست بیماران" icon={UsersRound} description="مشخصات و تاریخ ثبت پرونده‌ها" columns={columns}
+    <nav className="clinical-nav" aria-label="فهرست‌های بالینی"><Link className="button button-outline" href="/admissions">پذیرش‌ها</Link>
+      {can("Doctor","Nurse") && <Link className="button button-outline" href="/transfers">انتقال‌ها</Link>}</nav>
+    <DataTable title="فهرست بیماران" icon={UsersRound} description="مشخصات و تاریخ ثبت پرونده‌ها" columns={visibleColumns}
       rows={query.data?.items ?? []} rowKey={patient => patient.id} loading={query.isPending} busy={query.isFetching}
       error={query.error?.message} onRetry={() => query.refetch()} emptyText="بیماری پیدا نشد"
       emptyDescription={filters.search || filters.gender ? "واژهٔ جست‌وجو یا فیلترها را تغییر دهید." : "پرونده‌های ثبت‌شده در این بخش نمایش داده می‌شوند."}

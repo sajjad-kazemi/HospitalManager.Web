@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fontsource/vazirmatn": "^5.3.1",
+    "@internationalized/date": "^3.12.4",
     "@tanstack/react-query": "^5.108.7",
     "lucide-react": "^1.93.0",
     "next": "16.5.2",

@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, RefAttributes, SelectHTMLAttributes } from "react";
 import { AlertCircle, CheckCircle2, Inbox, LoaderCircle, Search, type LucideIcon } from "lucide-react";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -55,7 +55,7 @@ export function State({ title, description, action, kind = "empty" }: {
   </div>;
 }
 
-export function Input({ label, icon: Icon, controlAction, className = "", ...props }: InputHTMLAttributes<HTMLInputElement> & {
+export function Input({ label, icon: Icon, controlAction, className = "", ...props }: InputHTMLAttributes<HTMLInputElement> & RefAttributes<HTMLInputElement> & {
   label: string; icon?: LucideIcon; controlAction?: ReactNode;
 }) {
   return <div className={`field ${className}`}>

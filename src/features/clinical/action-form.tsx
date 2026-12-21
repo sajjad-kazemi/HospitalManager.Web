@@ -5,14 +5,14 @@ import { useAuth } from "@/features/auth/providers";
 import { Button, Notice } from "@/components/ui/primitives";
 import { Dialog } from "@/components/ui/dialog";
 
-export function ActionForm({ label, path, payload, children, description, onSaved }: {
+export function ActionForm({ label, path, payload, children, description, onSaved, method="POST" }: {
   label:string; path:string; payload?:(data:FormData)=>object; children?:ReactNode;
-  description?:string; onSaved?:(id:string)=>void;
+  method?:"POST"|"PUT"; description?:string; onSaved?:(id:string)=>void;
 }) {
   const [open,setOpen]=useState(false);
   const { request }=useAuth();
   const cache=useQueryClient();
-  const save=useMutation({ mutationFn:(data:FormData)=>request<{id:string}>(path,{method:"POST",body:payload ? JSON.stringify(payload(data)) : undefined}),
+  const save=useMutation({ mutationFn:(data:FormData)=>request<{id:string}>(path,{method,body:payload ? JSON.stringify(payload(data)) : undefined}),
     onSuccess:async result=>{
       await Promise.all(["clinical","patients"].map(key=>cache.invalidateQueries({queryKey:[key]})));
       setOpen(false);

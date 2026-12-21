@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChevronLeft, ClipboardPlus, LayoutList, LogOut, Menu, RefreshCw, ShieldCheck } from "lucide-react";
+import { Ambulance, Building2, ClipboardList, DoorOpen, ChevronLeft, ClipboardPlus, LayoutList, LogOut, Menu, RefreshCw, ShieldCheck } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { Login } from "@/features/auth/login";
 import { useAuth } from "@/features/auth/providers";
@@ -13,6 +13,10 @@ import { roleLabels } from "@/lib/fa";
 import { Button, Notice } from "@/components/ui/primitives";
 
 const destinations = {
+  "/admissions": { title: "پذیرش‌ها", icon: ClipboardList },
+  "/transfers": { title: "انتقال‌ها", icon: Ambulance },
+  "/discharges": { title: "ترخیص‌ها", icon: DoorOpen },
+  "/departments": { title: "بخش‌های بیمارستان", icon: Building2 },
   "/patients": { title: "بیماران", icon: ClipboardPlus },
   "/admin/users": { title: "مدیریت کاربران", icon: ShieldCheck },
   "/admin/menu": { title: "مدیریت منو", icon: LayoutList },

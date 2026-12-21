@@ -22,6 +22,9 @@ export function UsersAdmin() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [detailId,setDetailId] = useState<string | null>(null);
+  const detail = useQuery({queryKey:["employees","detail",detailId],enabled:!!detailId,
+    staleTime:0,queryFn:({signal})=>request<Employee>("/employees/"+detailId,{signal})});
   const [confirm, setConfirm] = useState<Employee | null>(null);
   const [notice, setNotice] = useState("");
   const params = new URLSearchParams({ pageNumber: String(page), pageSize: String(pageSize), status: filters.status });
@@ -40,6 +43,7 @@ export function UsersAdmin() {
     onSuccess: async (_, employee) => {
       setNotice(employee.isActive ? "حساب کاربر غیرفعال شد." : "حساب کاربر بازیابی شد.");
       setConfirm(null);
+      setDetailId(null);
       setPage(1);
       await cache.invalidateQueries({ queryKey: ["employees"] });
     },
@@ -70,6 +74,7 @@ export function UsersAdmin() {
       <StatusBadge active={employee.isActive} activeLabel="فعال" inactiveLabel="غیرفعال" /> },
     { key: "createdAt", header: "تاریخ ایجاد", className: "numeric", cell: employee => <bdi>{formatDate(employee.createdAt)}</bdi> },
     { key: "actions", header: "عملیات", className: "action-cell", cell: employee => <div className="table-actions">
+      <Button variant="ghost" size="small" onClick={()=>setDetailId(employee.id)}>جزئیات</Button>
       <Button variant="ghost" size="small" icon={Pencil} onClick={() => setEditor({ kind: "edit", employee })}>ویرایش</Button>
       {employee.isActive
         ? <Button variant="ghost" size="small" icon={Trash2} className="danger-text" disabled={employee.id === session?.user.userId || changeStatus.isPending}
@@ -102,6 +107,19 @@ export function UsersAdmin() {
         <div className="filter-actions"><Button type="submit" variant="outline" icon={Search}>جست‌وجو</Button>
           <Button variant="ghost" icon={X} onClick={clearFilters}>پاک‌کردن</Button></div>
       </form>} />
+    {detailId && <Dialog title="جزئیات حساب کارمند" onClose={()=>setDetailId(null)} busy={changeStatus.isPending}>
+      {detail.isFetching ? <p role="status">در حال دریافت اطلاعات کارمند…</p> :
+        detail.error ? <Notice action={<Button onClick={()=>detail.refetch()}>تلاش دوباره</Button>}>{detail.error.message}</Notice> :
+        detail.data && <>
+          <h3>{detail.data.firstName} {detail.data.lastName}</h3>
+          <p>ایمیل: <bdi>{detail.data.email}</bdi></p>
+          <RoleBadges assigned={detail.data.roles}/>
+          <p>وضعیت: {detail.data.isActive?"فعال":"غیرفعال"} · تاریخ ایجاد: {formatDate(detail.data.createdAt)}</p>
+          <div className="form-actions"><Button onClick={()=>{setEditor({kind:"edit",employee:detail.data});setDetailId(null);}}>ویرایش</Button>
+          {!detail.data.isActive && <Button pending={changeStatus.isPending} onClick={()=>changeStatus.mutate(detail.data)}>بازیابی</Button>}</div>
+          {changeStatus.error && <Notice>{changeStatus.error.message}</Notice>}
+        </>}
+    </Dialog>}
     {editor && <EmployeeEditor editor={editor} close={() => setEditor(null)}
       saved={() => { setEditor(null); setNotice("اطلاعات کاربر ذخیره شد."); setPage(1); }} />}
     {confirm && <Dialog title="حذف کاربر" description={`با حذف حساب ${confirm.firstName} ${confirm.lastName}، دسترسی او قطع می‌شود و سوابق قبلی حفظ می‌شوند.`}

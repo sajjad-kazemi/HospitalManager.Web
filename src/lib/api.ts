@@ -26,7 +26,14 @@ export async function api<T>(path: string, options: RequestInit = {}, token?: st
       409: "اطلاعات تغییر کرده یا انجام این عملیات دیگر ممکن نیست. صفحه را تازه‌سازی کنید.",
       503: "سرویس ورود موقتاً در دسترس نیست. کمی بعد دوباره تلاش کنید.",
     };
-    throw new ApiError(response.status, messages[response.status] ?? "انجام درخواست ممکن نشد. لطفاً دوباره تلاش کنید.", body?.errors);
+    let message=messages[response.status];
+    if(response.status===409) {
+      if(path==="/patients") message="ثبت انجام نشد. بررسی کنید بیمار با این کد ملی قبلاً ثبت نشده باشد.";
+      if(options.method==="PUT" && path.startsWith("/patients/")) message="ویرایش انجام نشد. بررسی کنید کد ملی برای بیمار دیگری ثبت نشده باشد.";
+      if(path==="/admissions") message="ایجاد پذیرش انجام نشد. پذیرش باز بیمار را بررسی کنید.";
+      if(path.endsWith("/assign-department")) message="تخصیص بخش انجام نشد. پذیرش باید پیش‌نویس و دارای رکورد پزشکی باشد.";
+    }
+    throw new ApiError(response.status, message ?? "انجام درخواست ممکن نشد. لطفاً دوباره تلاش کنید.", body?.errors);
   }
   return body as T;
 }

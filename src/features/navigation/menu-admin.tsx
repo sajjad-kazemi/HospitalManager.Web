@@ -12,6 +12,7 @@ import { Badge, Button, Checkbox, Input, Notice, PageHeader, SearchInput, Select
 import { RoleBadges, RolePicker } from "@/components/ui/role-controls";
 
 const destinationLabels: Record<string, string> = {
+  "/admissions": "پذیرش‌ها", "/transfers": "انتقال‌ها", "/discharges": "ترخیص‌ها", "/departments": "بخش‌های بیمارستان",
   "/patients": "بیماران", "/admin/users": "مدیریت کاربران", "/admin/menu": "مدیریت منو",
 };
 

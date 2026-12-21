@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useState } from "react";
 import { Ambulance, DoorOpen } from "lucide-react";
 import { DataTable, type Column } from "@/components/ui/data-table";
@@ -26,9 +27,8 @@ export function WorkflowList({kind,admission,departments}:{kind:"transfers"|"dis
     const base="/"+kind+"/"+w.id;
     return <div className="table-actions">
       <Button variant="ghost" size="small" onClick={()=>setHistory(base)}>تاریخچه</Button>
-      {w.status===0 && can("Doctor") && <><ActionForm label={"تأیید "+label} path={base+"/approve"} description={w.reason}/>
-        <ActionForm label={"رد "+label} path={base+"/reject"} description={w.reason}/></>}
-      {w.status===1 && can(transfer?"Nurse":"Receptionist") && <ActionForm label={"تکمیل "+label} path={base+"/complete"} description={w.reason}/>}
+      <Link className="patient-link" href={base}>جزئیات {label}</Link>
+      <WorkflowActions kind={kind} workflow={w}/>
     </div>;
   }});
   return <><DataTable {...result} title={"درخواست‌های "+label} description={"پیگیری درخواست‌های "+label+" این پذیرش"} icon={transfer?Ambulance:DoorOpen}
@@ -40,4 +40,17 @@ export function WorkflowList({kind,admission,departments}:{kind:"transfers"|"dis
         {departments.filter(d=>d.id!==admission.departmentId).map(d=><option key={d.id} value={d.id}>{departmentName(departments,d.id)}</option>)}</Select>}
     </ActionForm>}/>
     {history && <Dialog title={"تاریخچهٔ "+label} onClose={()=>setHistory(null)}><History path={history}/></Dialog>}</>;
+}
+
+
+export function WorkflowActions({kind,workflow:w}:{kind:"transfers"|"discharges";workflow:Workflow}) {
+  const can=usePermissions();
+  const transfer=kind==="transfers";
+  const label=transfer?"انتقال":"ترخیص";
+  const base="/"+kind+"/"+w.id;
+  return <>
+      {w.status===0 && can("Doctor") && <><ActionForm label={"تأیید "+label} path={base+"/approve"} description={w.reason}/>
+        <ActionForm label={"رد "+label} path={base+"/reject"} description={w.reason}/></>}
+      {w.status===1 && can(transfer?"Nurse":"Receptionist") && <ActionForm label={"تکمیل "+label} path={base+"/complete"} description={w.reason}/>}
+  </>;
 }

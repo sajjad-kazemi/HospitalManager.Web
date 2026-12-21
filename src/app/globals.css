@@ -267,3 +267,11 @@ a { color: inherit; }
 .column-picker > div { position:absolute; inset-inline-end:0; z-index:2; min-width:155px; padding:5px; background:white; border:1px solid var(--line); border-radius:8px; box-shadow:var(--shadow); }
 .column-picker .checkbox { display:flex; }
 .data-panel:has(.column-picker[open]) { overflow:visible; }
+.persian-date input:not([type=hidden]) { padding-left: 46px; }
+.calendar-month { display: flex; align-items: center; justify-content: space-between; }
+.calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-block: 10px 16px; text-align: center; }
+.calendar-days span { color: var(--muted); }
+.calendar-days button { min-height: 38px; border-radius: 8px; background: var(--surface); color: var(--ink); }
+.calendar-days button[aria-current=date] { border: 1px solid var(--teal); }
+.calendar-days button:hover:enabled { background: var(--mint); }
+.calendar-days button[aria-pressed=true] { background: var(--teal); color: white; }
