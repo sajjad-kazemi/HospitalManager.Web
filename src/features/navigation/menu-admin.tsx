@@ -13,7 +13,7 @@ import { RoleBadges, RolePicker } from "@/components/ui/role-controls";
 
 const destinationLabels: Record<string, string> = {
   "/admissions": "پذیرش‌ها", "/transfers": "انتقال‌ها", "/discharges": "ترخیص‌ها", "/departments": "بخش‌های بیمارستان",
-  "/patients": "بیماران", "/admin/users": "مدیریت کاربران", "/admin/menu": "مدیریت منو",
+  "/patients": "بیماران", "/admin/permissions": "مدیریت دسترسی‌ها", "/admin/users": "مدیریت کاربران", "/admin/menu": "مدیریت منو",
 };
 
 export function MenuAdmin() {

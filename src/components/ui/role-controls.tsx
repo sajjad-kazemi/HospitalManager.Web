@@ -7,10 +7,10 @@ export function RoleBadges({ assigned }: { assigned: readonly Role[] }) {
     : <span className="muted">بدون نقش</span>;
 }
 
-export function RolePicker({ assigned, disabled, lockedRole }: { assigned: readonly Role[]; disabled?: boolean; lockedRole?: Role }) {
+export function RolePicker({ assigned, disabled, lockedRole, showAdmin = true }: { assigned: readonly Role[]; disabled?: boolean; showAdmin?: boolean; lockedRole?: Role }) {
   return <fieldset className="role-picker" disabled={disabled}>
     <legend>نقش‌ها</legend>
-    <div className="checkbox-list">{roles.map(role => <Checkbox key={role} name="roles" value={role}
+    <div className="checkbox-list">{roles.filter(role=>showAdmin || role!=="Admin").map(role => <Checkbox key={role} name="roles" value={role}
       defaultChecked={assigned.includes(role)} disabled={role === lockedRole}>{roleLabels[role]}</Checkbox>)}</div>
   </fieldset>;
 }

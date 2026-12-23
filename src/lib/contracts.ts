@@ -10,6 +10,7 @@ export interface Employee {
   createdAt: string; isActive: boolean; version: string;
 }
 export interface CurrentUser {
+  permissions: string[];
   userId: string; email: string; firstName: string; lastName: string; roles: Role[];
 }
 export interface LoginResult { accessToken: string; expiresAt: string }

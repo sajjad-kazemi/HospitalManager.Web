@@ -4,7 +4,8 @@ import { formatDate } from "@/lib/fa";
 import type { HistoryEntry } from "./model";
 import { useResource } from "./queries";
 
-const steps:Record<string,string> = {
+export const steps:Record<string,string> = {
+  RegisterPatient:"ثبت بیمار",
   CreateAdmission:"ایجاد پذیرش",CreateMedicalRecord:"ثبت پروندهٔ پزشکی",AssignDepartment:"تخصیص بخش",
   RequestTransfer:"درخواست انتقال",ApproveTransfer:"تأیید انتقال",RejectTransfer:"رد انتقال",CompleteTransfer:"تکمیل انتقال",
   RequestDischarge:"درخواست ترخیص",ApproveDischarge:"تأیید ترخیص",RejectDischarge:"رد ترخیص",CompleteDischarge:"تکمیل ترخیص",

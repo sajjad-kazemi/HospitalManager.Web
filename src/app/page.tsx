@@ -9,7 +9,7 @@ export default function Home() {
   const { session } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (session) router.replace("/patients");
+    if (session) router.replace("/workspace");
   }, [router, session]);
   return session ? null : <Login />;
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Ambulance, Building2, ClipboardList, DoorOpen, ChevronLeft, ClipboardPlus, LayoutList, LogOut, Menu, RefreshCw, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Ambulance, Building2, ClipboardList, DoorOpen, ChevronLeft, ClipboardPlus, LayoutList, LogOut, Menu, RefreshCw, ShieldCheck } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { Login } from "@/features/auth/login";
 import { useAuth } from "@/features/auth/providers";
@@ -13,6 +13,8 @@ import { roleLabels } from "@/lib/fa";
 import { Button, Notice } from "@/components/ui/primitives";
 
 const destinations = {
+  "/workspace": {title:"کارتابل من",icon:LayoutDashboard},
+  "/admin/permissions": { title: "مدیریت دسترسی‌ها", icon: ShieldCheck },
   "/admissions": { title: "پذیرش‌ها", icon: ClipboardList },
   "/transfers": { title: "انتقال‌ها", icon: Ambulance },
   "/discharges": { title: "ترخیص‌ها", icon: DoorOpen },
@@ -24,7 +26,7 @@ const destinations = {
 
 export function Workspace({ children }: { children: React.ReactNode }) {
   const { session } = useAuth();
-  return session ? <SignedInWorkspace>{children}</SignedInWorkspace> : <Login />;
+  return session ? <SignedInWorkspace key={[...session.user.permissions].sort().join(",")}>{children}</SignedInWorkspace> : <Login />;
 }
 
 function SignedInWorkspace({ children }: { children: React.ReactNode }) {
@@ -35,8 +37,13 @@ function SignedInWorkspace({ children }: { children: React.ReactNode }) {
   if (!session) return null;
   const { user } = session;
   const links = menu.data ?? (user.roles.includes("Admin") ? [{ id: "menu", title: "مدیریت منو", path: "/admin/menu" }] : []);
-  const active = links.find(link => pathname === link.path);
-  const routeTitle = destinations[pathname as keyof typeof destinations]?.title;
+  const route = Object.keys(destinations).find(path => pathname === path || pathname.startsWith(path + "/"));
+  const access: Record<string, string> = { "/patients": "patients.read", "/departments": "departments.read",
+    "/transfers": "transfers.read", "/discharges": "discharges.read", "/admissions": "admissions.read",
+    "/admin/menu": "menu.manage", "/admin/users": "employees.read" };
+  const allowed = route === "/workspace" || (route === "/admin/permissions" ? user.roles.includes("Admin") : !!route && user.permissions.includes(access[route]));
+  const active = links.find(link => route === link.path);
+  const routeTitle = destinations[route as keyof typeof destinations]?.title;
 
   return <div className="workspace">
     <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
@@ -52,7 +59,7 @@ function SignedInWorkspace({ children }: { children: React.ReactNode }) {
     <aside id="workspace-menu" className={`sidebar${menuOpen ? " is-open" : ""}`}>
       <Brand eager />
       <nav className="workspace-links" aria-label="منوی سامانه">
-        {links.map(link => {
+        {[{id:"workspace",path:"/workspace",title:"کارتابل من"},...links].map(link => {
           const Icon = destinations[link.path as keyof typeof destinations]?.icon ?? LayoutList;
           return <Link key={link.id} href={link.path} className="workspace-link" aria-current={active?.id === link.id ? "page" : undefined}
             onClick={() => setMenuOpen(false)}>
@@ -70,6 +77,6 @@ function SignedInWorkspace({ children }: { children: React.ReactNode }) {
         <div><strong>{user.firstName} {user.lastName}</strong><small>{user.roles.map(role => roleLabels[role] ?? role).join("، ")}</small></div>
       </div>
     </aside>
-    <main id="main-content" tabIndex={-1}>{children}</main>
+    <main id="main-content" tabIndex={-1}>{allowed ? children : <Notice>برای مشاهدهٔ این صفحه دسترسی ندارید. از منوی سامانه یک بخش مجاز را انتخاب کنید.</Notice>}</main>
   </div>;
 }

@@ -5,8 +5,8 @@ import { useAuth } from "@/features/auth/providers";
 import { Button, Notice } from "@/components/ui/primitives";
 import { Dialog } from "@/components/ui/dialog";
 
-export function ActionForm({ label, path, payload, children, description, onSaved, method="POST" }: {
-  label:string; path:string; payload?:(data:FormData)=>object; children?:ReactNode;
+export function ActionForm({ variant="primary", label, path, payload, children, description, onSaved, method="POST" }: {
+  variant?:"outline"|"primary"|"danger"; label:string; path:string; payload?:(data:FormData)=>object; children?:ReactNode;
   method?:"POST"|"PUT"; description?:string; onSaved?:(id:string)=>void;
 }) {
   const [open,setOpen]=useState(false);
@@ -19,11 +19,11 @@ export function ActionForm({ label, path, payload, children, description, onSave
       onSaved?.(result.id);
     } });
   function submit(e:FormEvent<HTMLFormElement>) {e.preventDefault(); save.mutate(new FormData(e.currentTarget));}
-  return <><Button variant="outline" onClick={()=>{save.reset();setOpen(true);}}>{label}</Button>
+  return <><Button variant={variant} onClick={()=>{save.reset();setOpen(true);}}>{label}</Button>
     {open && <Dialog title={label} description={description} busy={save.isPending} onClose={()=>setOpen(false)}>
       <form onSubmit={submit}><fieldset disabled={save.isPending} className="form-grid">{children}</fieldset>
         {save.error && <Notice>{save.error.message}</Notice>}
-        <div className="form-actions"><Button type="submit" pending={save.isPending}>تأیید و ثبت</Button>
+        <div className="form-actions"><Button type="submit" variant={variant} pending={save.isPending}>{label}</Button>
           <Button variant="outline" disabled={save.isPending} onClick={()=>setOpen(false)}>انصراف</Button></div>
       </form></Dialog>}</>;
 }

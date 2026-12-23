@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePermissions } from "@/features/clinical/queries";
+import { stageLabel } from "@/features/clinical/journey";
+import { useProgress, usePermissions } from "@/features/clinical/queries";
 import { PatientForm } from "./registration";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -51,17 +52,33 @@ export function Patients() {
   }
 
   const can=usePermissions();
-  const visibleColumns: Column<Patient>[] = can("Receptionist")
-    ? [...columns, { key:"actions", header:"عملیات", cell:patient=><PatientForm patient={patient}/> }]
-    : columns;
+  const progress=useProgress(query.data?.items.map(patient=>patient.id) ?? []);
+  const visibleColumns: Column<Patient>[] = [...columns];
+  if (can("admissions.read")) visibleColumns.push({
+    key:"progress",header:"وضعیت پذیرش",cell:patient=>{
+      const item=progress.data?.find(row=>row.patientId===patient.id);
+      if (progress.error) return <Button variant="ghost" onClick={()=>progress.refetch()}>تلاش دوباره</Button>;
+      if (!progress.data) return "در حال بررسی…";
+      return <Badge tone={!item?"neutral":item.isActive && !item.hasPendingRequest?"success":"warning"}>{stageLabel(item)}</Badge>;
+    }
+  });
+  visibleColumns.push({key:"actions",header:"اقدام بعدی",cell:patient=>{
+    const item=progress.data?.find(row=>row.patientId===patient.id);
+    const href=item?"/admissions/"+item.admissionId:"/patients/"+patient.id;
+    const label=item?(item.isActive?"مدیریت بستری":"ادامهٔ پذیرش"):
+      (progress.data || !can("admissions.read")) && can("admissions.create")?"شروع پذیرش":"مشاهدهٔ پرونده";
+    return <div className="table-actions"><Link className="button button-primary button-small" href={href}>{label}</Link>
+      <PatientForm patient={patient}/></div>;
+  }});
   const total = query.data?.totalCount;
   return <div className="page-content">
-    <PageHeader featured title="بیماران" description="پروندهٔ بیماران را بر اساس نام، کد ملی یا جنسیت پیدا کنید."
+    <PageHeader featured title="بیماران" description="ابتدا بیمار را جست‌وجو کنید. برای شروع یا ادامهٔ بستری، از ستون «اقدام بعدی» استفاده کنید."
       icon={ClipboardPlus} action={<PatientForm />} aside={total !== undefined && <div className="hero-metric">
         <UsersRound size={20} aria-hidden /><div><strong>{persianDigits(total)}</strong><span>پرونده در نتایج</span></div>
       </div>} />
-    <nav className="clinical-nav" aria-label="فهرست‌های بالینی"><Link className="button button-outline" href="/admissions">پذیرش‌ها</Link>
-      {can("Doctor","Nurse") && <Link className="button button-outline" href="/transfers">انتقال‌ها</Link>}</nav>
+    <nav className="clinical-nav" aria-label="فهرست‌های بالینی">{can("admissions.read") && <Link className="button button-outline" href="/admissions">پذیرش‌ها</Link>}
+      {can("transfers.read") && <Link className="button button-outline" href="/transfers">انتقال‌ها</Link>}
+      {can("discharges.read") && <Link className="button button-outline" href="/discharges">ترخیص‌ها</Link>}</nav>
     <DataTable title="فهرست بیماران" icon={UsersRound} description="مشخصات و تاریخ ثبت پرونده‌ها" columns={visibleColumns}
       rows={query.data?.items ?? []} rowKey={patient => patient.id} loading={query.isPending} busy={query.isFetching}
       error={query.error?.message} onRetry={() => query.refetch()} emptyText="بیماری پیدا نشد"

@@ -10,8 +10,8 @@ import { usePermissions } from "@/features/clinical/queries";
 export function PatientForm({patient}:{patient?:Patient}) {
   const router=useRouter();
   const can=usePermissions();
-  if (!can("Receptionist")) return null;
-  return <ActionForm label={patient ? "ویرایش" : "ثبت بیمار"} description={patient && ("ویرایش مشخصات "+patient.firstName+" "+patient.lastName)} method={patient ? "PUT" : "POST"} path={patient ? "/patients/"+patient.id : "/patients"} payload={d=>({...Object.fromEntries(d),
+  if (!can(patient ? "patients.edit" : "patients.create")) return null;
+  return <ActionForm variant={patient?"outline":"primary"} label={patient ? "ویرایش" : "ثبت بیمار جدید"} description={patient && ("ویرایش مشخصات "+patient.firstName+" "+patient.lastName)} method={patient ? "PUT" : "POST"} path={patient ? "/patients/"+patient.id : "/patients"} payload={d=>({...Object.fromEntries(d),
     nationalCode:normalizeSearch(String(d.get("nationalCode"))),gender:Number(d.get("gender"))})}
     onSaved={patient ? undefined : id=>router.push("/patients/"+id)}>
     <Input id="first-name" label="نام" name="firstName" defaultValue={patient?.firstName} required maxLength={100}/>

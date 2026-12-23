@@ -1,4 +1,6 @@
 "use client";
+import { RequestPatient } from "./patient-summary";
+import { Journey } from "./journey";
 import Link from "next/link";
 import { DoorOpen } from "lucide-react";
 import { Button, PageHeader, State } from "@/components/ui/primitives";
@@ -10,7 +12,7 @@ import { useResource, usePermissions } from "./queries";
 
 export function DischargeDetail({id}:{id:string}) {
   const can = usePermissions();
-  const allowed = can("Doctor","Nurse","Receptionist");
+  const allowed = can("discharges.read");
   const path = "/discharges/"+id;
   const query = useResource<Workflow>(path, allowed);
   if (!allowed) return <State title="دسترسی ندارید"/>;
@@ -22,8 +24,12 @@ export function DischargeDetail({id}:{id:string}) {
     <PageHeader title="جزئیات ترخیص" icon={DoorOpen} description={workflowStates[discharge.status]+" · "+formatDate(discharge.requestedAt)}/>
     <p>علت درخواست: {discharge.reason}</p>
     {discharge.completedAt && <p>تاریخ ترخیص: {formatDate(discharge.completedAt)}</p>}
-    <Link className="patient-link" href={"/admissions/"+discharge.admissionId}>مشاهدهٔ پذیرش</Link>
-    <div className="clinical-nav"><WorkflowActions kind="discharges" workflow={discharge}/></div>
+    <RequestPatient admissionId={discharge.admissionId}/>
+    <section className="care-card">
+      <Journey steps={discharge.status===3?["ثبت درخواست","رد درخواست"]:["ثبت درخواست","تأیید درخواست","تکمیل"]} step={discharge.status===3?2:discharge.status+1}/>
+      <div className="care-action"><strong>{["در انتظار تأیید یا رد درخواست","تأیید شده و آمادهٔ تکمیل","فرایند تکمیل شد","درخواست رد شد"][discharge.status]}</strong>
+      <div className="care-buttons"><WorkflowActions kind="discharges" workflow={discharge}/></div></div>
+    </section>
     <History path={path}/>
   </div>;
 }
