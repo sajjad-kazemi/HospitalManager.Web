@@ -13,5 +13,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#f4f8f7" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="fa" dir="rtl"><body><Providers>{children}</Providers></body></html>;
+  return <html lang="fa" dir="rtl" suppressHydrationWarning>
+    <head><script dangerouslySetInnerHTML={{ __html: `(() => {
+      let theme;
+      try { theme = localStorage.getItem("hospital.theme"); } catch {}
+      document.documentElement.dataset.theme = theme === "dark" || theme === "light"
+        ? theme : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    })()` }} /></head>
+    <body><Providers>{children}</Providers></body></html>;
 }

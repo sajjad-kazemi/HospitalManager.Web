@@ -1,4 +1,5 @@
 "use client";
+import { ThemeSwitch } from "@/components/layout/theme-switch";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -54,10 +55,10 @@ function SignedInWorkspace({ children }: { children: React.ReactNode }) {
         <span>سامانه بیمارستان</span>
         {routeTitle && <><ChevronLeft size={15} aria-hidden /><strong>{routeTitle}</strong></>}
       </div>
-      <Button variant="ghost" icon={LogOut} onClick={logout}>خروج</Button>
+      <div className="topbar-actions"><ThemeSwitch /><Button variant="ghost" icon={LogOut} onClick={logout}>خروج</Button></div>
     </header>
     <aside id="workspace-menu" className={`sidebar${menuOpen ? " is-open" : ""}`}>
-      <Brand eager />
+      <header className="login-brand"><Brand eager /><ThemeSwitch /></header>
       <nav className="workspace-links" aria-label="منوی سامانه">
         {[{id:"workspace",path:"/workspace",title:"کارتابل من"},...links].map(link => {
           const Icon = destinations[link.path as keyof typeof destinations]?.icon ?? LayoutList;

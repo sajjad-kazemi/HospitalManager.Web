@@ -1,4 +1,5 @@
 "use client";
+import { ThemeSwitch } from "@/components/layout/theme-switch";
 
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
@@ -26,7 +27,7 @@ export function Login() {
   return <main className="login">
     <section className="login-form-section">
       <div className="login-inner">
-        <Brand eager />
+        <header className="login-brand"><Brand eager /><ThemeSwitch /></header>
         <div className="login-card">
           <h1>ورود کارکنان</h1>
           <p>با حساب کاری خود وارد سامانه شوید.</p>
