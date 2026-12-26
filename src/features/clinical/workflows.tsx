@@ -18,13 +18,13 @@ export function WorkflowList({kind,admission,departments}:{kind:"transfers"|"dis
   const result=useRelatedList<Workflow>(kind,"admissionId",admission.id,can(kind+".read"));
   const [history,setHistory]=useState<string|null>(null);
   const columns:Column<Workflow>[]=[
-    {key:"date",header:"تاریخ درخواست",cell:w=>formatDate(w.requestedAt)},
-    {key:"reason",header:"علت",cell:w=>w.reason},
-    {key:"status",header:"وضعیت",cell:w=>workflowStates[w.status]},
+    {key:"date",cell:w=>formatDate(w.requestedAt)},
+    {key:"reason",cell:w=>w.reason},
+    {key:"status",cell:w=>workflowStates[w.status]},
   ];
-  if(transfer) columns.push({key:"route",header:"از بخش / به بخش",cell:w=>
+  if(transfer && can("departments.read")) columns.push({key:"route",cell:w=>
     departmentName(departments,w.fromDepartmentId)+" / "+departmentName(departments,w.toDepartmentId)});
-  columns.push({key:"actions",header:"عملیات",cell:w=>{
+  columns.push({key:"actions",cell:w=>{
     const base="/"+kind+"/"+w.id;
     return <div className="table-actions">
       <Button variant="ghost" size="small" onClick={()=>setHistory(base)}>تاریخچه</Button>

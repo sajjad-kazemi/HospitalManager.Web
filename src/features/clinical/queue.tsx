@@ -1,4 +1,5 @@
 "use client";
+import { useGrid } from "@/components/ui/grid";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -43,34 +44,35 @@ function Queue({kind,initial,record}:{kind:QueueKind;initial:string;record:strin
   const [filters,setFilters] = useState<Filter[]>(startingFilters);
   const [page,setPage] = useState(1);
   const [pageSize,setSize] = useState(10);
+  const grid = useGrid(kind, setPage);
   const [formVersion,setFormVersion] = useState(0);
   const [rangeError,setRangeError] = useState("");
   const departments = useResource<Department[]>("/departments",can("departments.read"));
-  const list = useQuery({queryKey:["clinical",kind,filters,page,pageSize],
+  const list = useQuery({queryKey:["clinical",kind,filters,page,pageSize,grid.params],
     queryFn:({signal})=>request<Page<Admission|Workflow>>("/"+kind+"/search",{method:"POST",signal,
-      body:JSON.stringify({pageNumber:page,pageSize,filters})})});
+      body:JSON.stringify({pageNumber:page,pageSize,...grid.params,filters})})});
   const rows=list.data?.items ?? [];
   const showPatient=can("patients.read") && can("admissions.read");
   const admissionId=(row:Admission|Workflow)=>"patientId" in row ? row.id : row.admissionId;
   const names=useSummaries(rows.map(admissionId));
   const columns:Column<Admission|Workflow>[] = [
-    {key:"date",header:"تاریخ",cell:r=>formatDate("requestedAt" in r ? r.requestedAt : r.admissionDate)},
-    {key:"status",header:"وضعیت",cell:r=><Badge tone={r.status===0?"warning":r.status===1?"accent":"neutral"}>{(admission?admissionStates:workflowStates)[r.status]}</Badge>},
+    {key:"date",cell:r=>formatDate("requestedAt" in r ? r.requestedAt : r.admissionDate)},
+    {key:"status",cell:r=><Badge tone={r.status===0?"warning":r.status===1?"accent":"neutral"}>{(admission?admissionStates:workflowStates)[r.status]}</Badge>},
   ];
-  if (showPatient) columns.unshift({key:"patient",header:"مشخصات بیمار",cell:r=>{
+  if (showPatient) columns.unshift({key:"patient",cell:r=>{
     const patient=names.data?.get(admissionId(r));
     return patient ? <PatientIdentity patient={patient}/> : names.isPending?"در حال دریافت…":"نامشخص";
   }});
   if (can("departments.read") && (admission || transfer || showPatient)) columns.push({
-    key:"department",header:transfer?"مبدأ / مقصد":"بخش",cell:r=>{
+    key:"department",cell:r=>{
       const list=departments.data??[];
       if(transfer && "fromDepartmentId" in r)
         return departmentName(list,r.fromDepartmentId)+" / "+departmentName(list,r.toDepartmentId);
       return departmentName(list,"patientId" in r?r.departmentId:names.data?.get(r.admissionId)?.departmentId);
     }
   });
-  if (!admission) columns.push({key:"reason",header:"علت",cell:r=>"reason" in r && r.reason});
-  columns.push({key:"open",header:"جزئیات",cell:r=><Link className="button button-primary button-small" href={"/"+kind+"/"+r.id}>{transfer?"مشاهدهٔ انتقال":admission?"مشاهدهٔ پذیرش":"مشاهدهٔ ترخیص"}</Link>});
+  if (!admission) columns.push({key:"reason",cell:r=>"reason" in r && r.reason});
+  columns.push({key:"open",cell:r=><Link className="button button-primary button-small" href={"/"+kind+"/"+r.id}>{transfer?"مشاهدهٔ انتقال":admission?"مشاهدهٔ پذیرش":"مشاهدهٔ ترخیص"}</Link>});
 
   function apply(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,7 +92,7 @@ function Queue({kind,initial,record}:{kind:QueueKind;initial:string;record:strin
   }
 
   return <div className="page-content"><PageHeader title={title} icon={icon} description={kind==="discharges"?"پیگیری درخواست‌های ترخیص بیمارستان":transfer?"پیگیری درخواست‌های انتقال بین بخش‌ها":"مشاهده و پیگیری پذیرش‌های بیمارستان"}/>
-    <DataTable title={"فهرست "+title} description="به ترتیب جدیدترین" icon={icon} columns={columns} rows={rows}
+    <DataTable grid={grid} title={"فهرست "+title} description="برای مرتب‌سازی عنوان ستون را انتخاب کنید" icon={icon} columns={columns} rows={rows}
       rowKey={r=>r.id} loading={list.isPending} busy={list.isFetching} error={(list.error??departments.error??names.error)?.message}
       onRetry={()=>{list.refetch();if(can("departments.read")) departments.refetch();if(showPatient && rows.length) names.refetch();}} emptyText="نتیجه‌ای پیدا نشد"
       pagination={list.data && {page,pageSize,total:list.data.totalCount,totalPages:list.data.totalPages,onPage:setPage,onPageSize:n=>{setSize(n);setPage(1);}}}

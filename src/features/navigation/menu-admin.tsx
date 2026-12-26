@@ -22,8 +22,6 @@ export function MenuAdmin() {
   const [editor, setEditor] = useState<MenuItem | "new" | null>(null);
   const [search, setSearch] = useState("");
   const [visibility, setVisibility] = useState("");
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
   const [filterVersion, setFilterVersion] = useState(0);
   const items = useQuery({ queryKey: ["menu-admin"], queryFn: ({ signal }) =>
     request<MenuItem[]>("/admin/menu-items", { signal }) });
@@ -31,20 +29,18 @@ export function MenuAdmin() {
     (!search || item.title.toLocaleLowerCase("fa").includes(search) || item.path.includes(search)) &&
     (!visibility || item.isVisible === (visibility === "visible"))
   );
-  const totalPages = Math.ceil(filtered.length / pageSize);
-  const currentPage = Math.min(page, Math.max(1, totalPages));
 
   const columns: Column<MenuItem>[] = [
-    { key: "title", header: "عنوان", rowHeader: true, cell: item => <span className="table-person">
+    { key: "title", rowHeader: true, cell: item => <span className="table-person">
       {item.title}{item.isProtected && <Badge><LockKeyhole size={13} aria-hidden /> ثابت</Badge>}
     </span> },
-    { key: "path", header: "صفحهٔ مقصد", cell: item => <span className="table-stack">
+    { key: "path", cell: item => <span className="table-stack">
       <strong>{destinationLabels[item.path] ?? item.path}</strong><bdi className="muted">{item.path}</bdi>
     </span> },
-    { key: "order", header: "ترتیب", className: "numeric", cell: item => persianDigits(item.sortOrder) },
-    { key: "roles", header: "نقش‌ها", cell: item => <RoleBadges assigned={item.roles} /> },
-    { key: "visible", header: "نمایش", cell: item => <StatusBadge active={item.isVisible} activeLabel="نمایان" inactiveLabel="پنهان" /> },
-    { key: "actions", header: "عملیات", className: "action-cell", cell: item =>
+    { key: "order", className: "numeric", cell: item => persianDigits(item.sortOrder) },
+    { key: "roles", cell: item => <RoleBadges assigned={item.roles} /> },
+    { key: "visible", cell: item => <StatusBadge active={item.isVisible} activeLabel="نمایان" inactiveLabel="پنهان" /> },
+    { key: "actions", className: "action-cell", cell: item =>
       <Button variant="ghost" size="small" icon={Pencil} onClick={() => setEditor(item)}>ویرایش</Button> },
   ];
 
@@ -53,12 +49,10 @@ export function MenuAdmin() {
     const data = new FormData(event.currentTarget);
     setSearch(normalizeSearch(String(data.get("search"))).toLocaleLowerCase("fa"));
     setVisibility(String(data.get("visibility")));
-    setPage(1);
   }
   function clear() {
     setSearch("");
     setVisibility("");
-    setPage(1);
     setFilterVersion(version => version + 1);
   }
 
@@ -66,12 +60,10 @@ export function MenuAdmin() {
     <PageHeader title="مدیریت منو" description="گزینه‌های منوی کناری، ترتیب نمایش و نقش‌های مجاز را تنظیم کنید." icon={ListTree}
       action={<Button icon={Plus} disabled={!items.isSuccess} onClick={() => setEditor("new")}>افزودن گزینهٔ منو</Button>} />
     {notice && <Notice tone="success">{notice}</Notice>}
-    <DataTable title="گزینه‌های منو" icon={LayoutList} description="پیوندهای قابل نمایش در منوی سامانه" columns={columns}
-      rows={filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)} rowKey={item => item.id}
+    <DataTable tableId="menu" title="گزینه‌های منو" icon={LayoutList} description="پیوندهای قابل نمایش در منوی سامانه" columns={columns}
+      rows={filtered} rowKey={item => item.id}
       loading={items.isPending} busy={items.isFetching} error={items.error?.message} onRetry={() => items.refetch()}
       emptyText="گزینه‌ای پیدا نشد" emptyDescription="عبارت جست‌وجو یا وضعیت نمایش را تغییر دهید."
-      pagination={items.data && { page: currentPage, pageSize, total: filtered.length, totalPages,
-        onPage: setPage, onPageSize: size => { setPageSize(size); setPage(1); } }}
       toolbar={<form className="filter-form" onSubmit={apply} key={filterVersion}>
         <SearchInput id="menu-search" name="search" label="عنوان یا مسیر" placeholder="عنوان گزینه یا مسیر صفحه…" maxLength={100} />
         <Select name="visibility" label="وضعیت نمایش">

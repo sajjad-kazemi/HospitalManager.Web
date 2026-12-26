@@ -88,10 +88,10 @@ function Records({path,allowAdd}:{path:string;allowAdd:boolean}) {
   const records=useResource<MedicalRecord[]>(url,can("records.read"));
   const [selected,setSelected]=useState<string|null>(null);
   const detail=useResource<MedicalRecord>(url+"/"+selected,Boolean(selected));
-  return <><DataTable toolbar={allowAdd && <RecordForm path={path}/>} title="پروندهٔ پزشکی" description="علت مراجعه و یادداشت‌های ثبت‌شده توسط پزشک" icon={FileText}
+  return <><DataTable tableId="records" toolbar={allowAdd && <RecordForm path={path}/>} title="پروندهٔ پزشکی" description="علت مراجعه و یادداشت‌های ثبت‌شده توسط پزشک" icon={FileText}
     rows={records.data??[]} rowKey={r=>r.id} loading={can("records.read") && records.isPending} error={records.error?.message} onRetry={()=>records.refetch()}
-    columns={[{key:"date",header:"تاریخ",cell:r=>formatDate(r.createdAt)},{key:"reason",header:"علت مراجعه",cell:r=>r.reason},
-      {key:"details",header:"جزئیات",cell:r=><Button variant="ghost" onClick={()=>setSelected(r.id)}>مشاهدهٔ رکورد</Button>}]} emptyText="هنوز پروندهٔ پزشکی ثبت نشده است"
+    columns={[{key:"date",cell:r=>formatDate(r.createdAt)},{key:"reason",cell:r=>r.reason},
+      {key:"details",cell:r=><Button variant="ghost" onClick={()=>setSelected(r.id)}>مشاهدهٔ رکورد</Button>}]} emptyText="هنوز پروندهٔ پزشکی ثبت نشده است"
     />
     {selected && <Dialog title="جزئیات رکورد پزشکی" onClose={()=>setSelected(null)}>
       {detail.data ? <><h3>علت مراجعه</h3><p>{detail.data.reason}</p><h3>یادداشت پزشک</h3>

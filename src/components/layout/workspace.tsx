@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { LayoutDashboard, Ambulance, Building2, ClipboardList, DoorOpen, ChevronLeft, ClipboardPlus, LayoutList, LogOut, Menu, RefreshCw, ShieldCheck } from "lucide-react";
+import { UserRound, LayoutDashboard, Ambulance, Building2, ClipboardList, DoorOpen, ChevronLeft, ClipboardPlus, LayoutList, LogOut, Menu, RefreshCw, ShieldCheck } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { Login } from "@/features/auth/login";
 import { useAuth } from "@/features/auth/providers";
@@ -14,6 +14,7 @@ import { roleLabels } from "@/lib/fa";
 import { Button, Notice } from "@/components/ui/primitives";
 
 const destinations = {
+  "/profile": { title: "پروفایل من", icon: UserRound },
   "/workspace": {title:"کارتابل من",icon:LayoutDashboard},
   "/admin/permissions": { title: "مدیریت دسترسی‌ها", icon: ShieldCheck },
   "/admissions": { title: "پذیرش‌ها", icon: ClipboardList },
@@ -42,8 +43,7 @@ function SignedInWorkspace({ children }: { children: React.ReactNode }) {
   const access: Record<string, string> = { "/patients": "patients.read", "/departments": "departments.read",
     "/transfers": "transfers.read", "/discharges": "discharges.read", "/admissions": "admissions.read",
     "/admin/menu": "menu.manage", "/admin/users": "employees.read" };
-  const allowed = route === "/workspace" || (route === "/admin/permissions" ? user.roles.includes("Admin") : !!route && user.permissions.includes(access[route]));
-  const active = links.find(link => route === link.path);
+  const allowed = route === "/workspace" || route === "/profile" || (route === "/admin/permissions" ? user.roles.includes("Admin") : !!route && user.permissions.includes(access[route]));
   const routeTitle = destinations[route as keyof typeof destinations]?.title;
 
   return <div className="workspace">
@@ -58,14 +58,14 @@ function SignedInWorkspace({ children }: { children: React.ReactNode }) {
       <div className="topbar-actions"><ThemeSwitch /><Button variant="ghost" icon={LogOut} onClick={logout}>خروج</Button></div>
     </header>
     <aside id="workspace-menu" className={`sidebar${menuOpen ? " is-open" : ""}`}>
-      <header className="login-brand"><Brand eager /><ThemeSwitch /></header>
+      <Brand eager />
       <nav className="workspace-links" aria-label="منوی سامانه">
         {[{id:"workspace",path:"/workspace",title:"کارتابل من"},...links].map(link => {
           const Icon = destinations[link.path as keyof typeof destinations]?.icon ?? LayoutList;
-          return <Link key={link.id} href={link.path} className="workspace-link" aria-current={active?.id === link.id ? "page" : undefined}
+          return <Link key={link.id} href={link.path} className="workspace-link" aria-current={route === link.path ? "page" : undefined}
             onClick={() => setMenuOpen(false)}>
             <Icon size={20} aria-hidden /><span>{link.title}</span>
-            {active?.id === link.id && <ChevronLeft size={17} aria-hidden />}
+            {route === link.path && <ChevronLeft size={17} aria-hidden />}
           </Link>;
         })}
         {menu.isPending && <p className="muted sidebar-message" role="status">در حال دریافت منو…</p>}
@@ -73,10 +73,13 @@ function SignedInWorkspace({ children }: { children: React.ReactNode }) {
           بارگذاری منو انجام نشد.
         </Notice>}
       </nav>
-      <div className="sidebar-bottom">
+      <Link className="sidebar-bottom" href="/profile" onClick={() => setMenuOpen(false)}
+        aria-current={route === "/profile" ? "page" : undefined} title="مشاهدهٔ پروفایل من">
         <span className="avatar" aria-hidden>{user.firstName.slice(0, 1)}{user.lastName.slice(0, 1)}</span>
         <div><strong>{user.firstName} {user.lastName}</strong><small>{user.roles.map(role => roleLabels[role] ?? role).join("، ")}</small></div>
-      </div>
+        <ChevronLeft size={17} aria-hidden />
+        <span className="sr-only">پروفایل من</span>
+      </Link>
     </aside>
     <main id="main-content" tabIndex={-1}>{allowed ? children : <Notice>برای مشاهدهٔ این صفحه دسترسی ندارید. از منوی سامانه یک بخش مجاز را انتخاب کنید.</Notice>}</main>
   </div>;

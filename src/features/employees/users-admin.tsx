@@ -1,5 +1,6 @@
 "use client";
 
+import { useGrid } from "@/components/ui/grid";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, RotateCcw, Search, ShieldCheck, Trash2, UserPlus, UsersRound, X } from "lucide-react";
@@ -23,6 +24,7 @@ export function UsersAdmin() {
   const [filterVersion, setFilterVersion] = useState(0);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const grid = useGrid("employees", setPage);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [detailId,setDetailId] = useState<string | null>(null);
   const detail = useQuery({queryKey:["employees","detail",detailId],enabled:!!detailId,
@@ -30,10 +32,11 @@ export function UsersAdmin() {
   const [confirm, setConfirm] = useState<Employee | null>(null);
   const [notice, setNotice] = useState("");
   const params = new URLSearchParams({ pageNumber: String(page), pageSize: String(pageSize), status: filters.status });
+  grid.employeeParams(params);
   if (filters.search) params.set("search", filters.search);
   if (filters.role) params.set("role", filters.role);
   const employees = useQuery({
-    queryKey: ["employees", page, pageSize, filters],
+    queryKey: ["employees", page, pageSize, filters, grid.params],
     queryFn: ({ signal }) => request<Page<Employee>>("/employees?" + params, { signal }),
   });
   const changeStatus = useMutation({
@@ -73,15 +76,15 @@ export function UsersAdmin() {
     onSuccess: async () => { setRoleTarget(null); await cache.invalidateQueries({queryKey:["employees"]}); }
   });
   const columns: Column<Employee>[] = [
-    { key: "name", header: "نام و نام خانوادگی", rowHeader: true, cell: employee => <span className="table-person">
+    { key: "name", rowHeader: true, cell: employee => <span className="table-person">
       <span className="person-icon" aria-hidden>{employee.firstName.slice(0, 1)}</span>{employee.firstName} {employee.lastName}
     </span> },
-    { key: "email", header: "ایمیل", className: "break-cell", cell: employee => <bdi>{employee.email}</bdi> },
-    { key: "roles", header: "نقش‌ها", cell: employee => <RoleBadges assigned={employee.roles} /> },
-    { key: "status", header: "وضعیت", cell: employee =>
+    { key: "email", className: "break-cell", cell: employee => <bdi>{employee.email}</bdi> },
+    { key: "roles", cell: employee => <RoleBadges assigned={employee.roles} /> },
+    { key: "status", cell: employee =>
       <StatusBadge active={employee.isActive} activeLabel="فعال" inactiveLabel="غیرفعال" /> },
-    { key: "createdAt", header: "تاریخ ایجاد", className: "numeric", cell: employee => <bdi>{formatDate(employee.createdAt)}</bdi> },
-    { key: "actions", header: "عملیات", className: "action-cell", cell: employee => <div className="table-actions">
+    { key: "createdAt", className: "numeric", cell: employee => <bdi>{formatDate(employee.createdAt)}</bdi> },
+    { key: "actions", className: "action-cell", cell: employee => <div className="table-actions">
       <Button variant="ghost" size="small" onClick={()=>setDetailId(employee.id)}>جزئیات</Button>
       {can("edit") && mutable(employee) && <Button variant="ghost" size="small" icon={Pencil} onClick={() => setEditor({ kind: "edit", employee })}>ویرایش</Button>}
       {can("assignRoles") && mutable(employee) && (admin || employee.id!==session?.user.userId) && <Button variant="ghost" size="small" onClick={()=>{assign.reset();setRoleTarget(employee);}}>افزودن نقش</Button>}
@@ -99,7 +102,7 @@ export function UsersAdmin() {
     {!confirm && changeStatus.isError && <Notice action={<Button variant="outline" size="small" onClick={() => {
       changeStatus.reset(); employees.refetch();
     }}>بارگذاری فهرست</Button>}>{changeStatus.error.message}</Notice>}
-    <DataTable title="فهرست کاربران" icon={UsersRound} description="حساب‌های ثبت‌شدهٔ کارکنان" columns={columns}
+    <DataTable grid={grid} title="فهرست کاربران" icon={UsersRound} description="حساب‌های ثبت‌شدهٔ کارکنان" columns={columns}
       rows={employees.data?.items ?? []} rowKey={employee => employee.id} loading={employees.isPending} busy={employees.isFetching}
       error={employees.error?.message} onRetry={() => employees.refetch()} emptyText="کاربری پیدا نشد"
       emptyDescription="برای مشاهدهٔ کاربران دیگر، عبارت جست‌وجو یا فیلترها را تغییر دهید."

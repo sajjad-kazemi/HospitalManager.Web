@@ -14,9 +14,9 @@ const statuses:Record<string,string> = {Draft:"پیش‌نویس",Active:"فعا
   Approved:"تأییدشده",Rejected:"ردشده",Completed:"تکمیل‌شده"};
 export function History({path}:{path:string}) {
   const result=useResource<HistoryEntry[]>(path+"/history");
-  return <DataTable title="تاریخچهٔ فرایند" description="مراحل ثبت‌شده به ترتیب وقوع" icon={HistoryIcon}
-    columns={[{key:"date",header:"تاریخ",cell:h=>formatDate(h.performedAt)},{key:"step",header:"مرحله",cell:h=>steps[h.step]??h.step},
-      {key:"status",header:"وضعیت جدید",cell:h=>statuses[h.toStatus]??h.toStatus}]}
+  return <DataTable tableId="history" title="تاریخچهٔ فرایند" description="مراحل ثبت‌شده به ترتیب وقوع" icon={HistoryIcon}
+    columns={[{key:"date",cell:h=>formatDate(h.performedAt)},{key:"step",value:h=>steps[h.step]??h.step,cell:h=>steps[h.step]??h.step},
+      {key:"status",value:h=>statuses[h.toStatus]??h.toStatus,cell:h=>statuses[h.toStatus]??h.toStatus}]}
     rows={result.data??[]} rowKey={h=>h.id} loading={result.isPending} error={result.error?.message}
     onRetry={()=>result.refetch()} emptyText="هنوز رویدادی ثبت نشده است"/>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useGrid } from "@/components/ui/grid";
 import Link from "next/link";
 import { stageLabel } from "@/features/clinical/journey";
 import { useProgress, usePermissions } from "@/features/clinical/queries";
@@ -14,12 +15,12 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { Badge, Button, PageHeader, SearchInput, Select } from "@/components/ui/primitives";
 
 const columns: Column<Patient>[] = [
-  { key: "name", header: "نام بیمار", rowHeader: true, cell: patient =>
+  { key: "name", rowHeader: true, cell: patient =>
     <span className="table-person"><span className="person-icon" aria-hidden>{patient.firstName.slice(0, 1)}</span><Link className="patient-link" href={"/patients/" + patient.id}>{patient.firstName} {patient.lastName}</Link></span> },
-  { key: "nationalCode", header: "کد ملی", className: "numeric", cell: patient => <bdi>{persianDigits(patient.nationalCode)}</bdi> },
-  { key: "birthDate", header: "تاریخ تولد", className: "numeric", cell: patient => <bdi>{formatDate(patient.birthDate, true)}</bdi> },
-  { key: "gender", header: "جنسیت", cell: patient => <Badge>{genderLabels[patient.gender] ?? "نامشخص"}</Badge> },
-  { key: "createdAt", header: "تاریخ ثبت", className: "numeric", cell: patient => <bdi>{formatDate(patient.createdAt)}</bdi> },
+  { key: "nationalCode", className: "numeric", cell: patient => <bdi>{persianDigits(patient.nationalCode)}</bdi> },
+  { key: "birthDate", className: "numeric", cell: patient => <bdi>{formatDate(patient.birthDate, true)}</bdi> },
+  { key: "gender", cell: patient => <Badge>{genderLabels[patient.gender] ?? "نامشخص"}</Badge> },
+  { key: "createdAt", className: "numeric", cell: patient => <bdi>{formatDate(patient.createdAt)}</bdi> },
 ];
 
 export function Patients() {
@@ -28,12 +29,14 @@ export function Patients() {
   const [filters, setFilters] = useState(draft);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const grid = useGrid("patients", setPage);
   const searchColumns = filters.field === "all" ? ["firstName", "lastName", "nationalCode"] : [filters.field];
   const searchFilters: Filter[] = filters.search ? searchColumns.map(col => ({ col, type: "contains", value: filters.search })) : [];
   const queryBody: ListRequest = {
-    pageNumber: page, pageSize,
+    pageNumber: page, pageSize, ...grid.params,
     match: searchFilters.length > 1 ? "or" : "and",
-    filters: filters.gender ? [...searchFilters, { col: "gender", type: "equal", value: Number(filters.gender) }] : searchFilters,
+    filters: searchFilters,
+    columnFilters: filters.gender ? [...grid.params.columnFilters, { col: "gender", type: "equal", value: Number(filters.gender) }] : grid.params.columnFilters,
   };
   const query = useQuery({ queryKey: ["patients", queryBody], queryFn: ({ signal }) =>
     request<Page<Patient>>("/patients/search", { method: "POST", body: JSON.stringify(queryBody), signal }) });
@@ -55,14 +58,14 @@ export function Patients() {
   const progress=useProgress(query.data?.items.map(patient=>patient.id) ?? []);
   const visibleColumns: Column<Patient>[] = [...columns];
   if (can("admissions.read")) visibleColumns.push({
-    key:"progress",header:"وضعیت پذیرش",cell:patient=>{
+    key:"progress",cell:patient=>{
       const item=progress.data?.find(row=>row.patientId===patient.id);
       if (progress.error) return <Button variant="ghost" onClick={()=>progress.refetch()}>تلاش دوباره</Button>;
       if (!progress.data) return "در حال بررسی…";
       return <Badge tone={!item?"neutral":item.isActive && !item.hasPendingRequest?"success":"warning"}>{stageLabel(item)}</Badge>;
     }
   });
-  visibleColumns.push({key:"actions",header:"اقدام بعدی",cell:patient=>{
+  visibleColumns.push({key:"actions",cell:patient=>{
     const item=progress.data?.find(row=>row.patientId===patient.id);
     const href=item?"/admissions/"+item.admissionId:"/patients/"+patient.id;
     const label=item?(item.isActive?"مدیریت بستری":"ادامهٔ پذیرش"):
@@ -79,7 +82,7 @@ export function Patients() {
     <nav className="clinical-nav" aria-label="فهرست‌های بالینی">{can("admissions.read") && <Link className="button button-outline" href="/admissions">پذیرش‌ها</Link>}
       {can("transfers.read") && <Link className="button button-outline" href="/transfers">انتقال‌ها</Link>}
       {can("discharges.read") && <Link className="button button-outline" href="/discharges">ترخیص‌ها</Link>}</nav>
-    <DataTable title="فهرست بیماران" icon={UsersRound} description="مشخصات و تاریخ ثبت پرونده‌ها" columns={visibleColumns}
+    <DataTable grid={grid} title="فهرست بیماران" icon={UsersRound} description="مشخصات و تاریخ ثبت پرونده‌ها" columns={visibleColumns}
       rows={query.data?.items ?? []} rowKey={patient => patient.id} loading={query.isPending} busy={query.isFetching}
       error={query.error?.message} onRetry={() => query.refetch()} emptyText="بیماری پیدا نشد"
       emptyDescription={filters.search || filters.gender ? "واژهٔ جست‌وجو یا فیلترها را تغییر دهید." : "پرونده‌های ثبت‌شده در این بخش نمایش داده می‌شوند."}

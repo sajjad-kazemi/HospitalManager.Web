@@ -1,4 +1,5 @@
 "use client";
+import { groups, permissionLabel as label } from "./labels";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
@@ -10,15 +11,6 @@ import { roles, type Role } from "@/lib/contracts";
 import { roleLabels } from "@/lib/fa";
 
 interface Settings { role: Role; permissions: string[]; version: string }
-const groups: Record<string,string> = {patients:"بیماران",admissions:"پذیرش",records:"پروندهٔ پزشکی",departments:"بخش‌های بیمارستان",
-  transfers:"انتقال",discharges:"ترخیص",employees:"کارکنان",menu:"منوی سامانه"};
-const actions: Record<string,string> = {read:"مشاهده",create:"ثبت",edit:"ویرایش",assign:"تخصیص بخش",request:"درخواست",
-  approve:"تأیید",reject:"رد",complete:"تکمیل",deactivate:"غیرفعال‌سازی",restore:"بازیابی",assignRoles:"اختصاص نقش",manage:"مدیریت"};
-function label(key:string) {
-  const [group,action]=key.split(".");
-  return (actions[action] ?? action)+" "+(groups[group] ?? group);
-}
-
 export function PermissionsAdmin() {
   const [role,setRole]=useState<Role>("Receptionist");
   const {request}=useAuth();

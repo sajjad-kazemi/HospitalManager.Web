@@ -26,4 +26,4 @@ export interface Filter {
   type: "equal" | "notEqual" | "contains" | "startsWith" | "endsWith" | "greaterThan" | "greaterThanOrEqual" | "lessThan" | "lessThanOrEqual";
   value: string | number | boolean;
 }
-export interface ListRequest { pageNumber: number; pageSize: number; match: "and" | "or"; filters: Filter[] }
+export interface ListRequest { columnFilters?:Filter[]; sort?:{col:string;direction:string}[]; pageNumber: number; pageSize: number; match: "and" | "or"; filters: Filter[] }

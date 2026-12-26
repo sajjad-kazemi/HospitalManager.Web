@@ -1,3 +1,4 @@
+import { useGrid } from "@/components/ui/grid";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/providers";
@@ -15,12 +16,13 @@ export function useRelatedList<T>(resource: string, field: string, id: string, e
   const { request } = useAuth();
   const [page,setPage] = useState(1);
   const [pageSize,setSize] = useState(10);
-  const query = useQuery({ enabled, queryKey:["clinical",resource,field,id,page,pageSize],
+  const grid = useGrid(resource, setPage);
+  const query = useQuery({ enabled, queryKey:["clinical",resource,field,id,page,pageSize,grid.params],
     queryFn: ({signal}) => request<Page<T>>("/"+resource+"/search",{method:"POST",signal,
-      body: JSON.stringify({pageNumber:page,pageSize,filters:[{col:field,type:"equal",value:id}]})}) });
+      body: JSON.stringify({pageNumber:page,pageSize,...grid.params,filters:[{col:field,type:"equal",value:id}]})}) });
   const pagination = query.data && {page,pageSize,total:query.data.totalCount,totalPages:query.data.totalPages,
     onPage:setPage,onPageSize:(size:number)=>{setSize(size);setPage(1);}};
-  return {rows:query.data?.items ?? [], loading:query.isPending, busy:query.isFetching,
+  return {grid,rows:query.data?.items ?? [], loading:query.isPending, busy:query.isFetching,
     error:query.error?.message,onRetry:()=>query.refetch(),pagination};
 }
 

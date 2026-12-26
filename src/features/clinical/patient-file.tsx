@@ -41,9 +41,9 @@ export function PatientFile({id}:{id:string}) {
     <Timeline key={id} id={id}/>
     {can("admissions.read") && <DataTable {...admissions} title="سوابق پذیرش" description="برای مشاهدهٔ پرونده و ادامهٔ فرایند، پذیرش را باز کنید."
       icon={ClipboardList} emptyText="هنوز پذیرشی ثبت نشده است" rowKey={a=>a.id} columns={[
-        {key:"date",header:"تاریخ پذیرش",cell:a=>formatDate(a.admissionDate)},
-        {key:"department",header:"بخش",cell:a=>departmentName(departments.data??[],a.departmentId)},
-        {key:"status",header:"وضعیت",cell:a=>admissionStates[a.status]},
-        {key:"open",header:"پرونده",cell:a=><Link className="patient-link" href={"/admissions/"+a.id}>مشاهدهٔ پذیرش</Link>}]}/> }
+        {key:"date",cell:a=>formatDate(a.admissionDate)},
+        {key:"department",cell:a=>departmentName(departments.data??[],a.departmentId)},
+        {key:"status",cell:a=>admissionStates[a.status]},
+        {key:"open",cell:a=><Link className="patient-link" href={"/admissions/"+a.id}>مشاهدهٔ پذیرش</Link>}]}/> }
   </div>;
 }

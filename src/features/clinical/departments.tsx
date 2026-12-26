@@ -10,9 +10,9 @@ export function Departments() {
   const rows = query.data ?? [];
   return <div className="page-content">
     <PageHeader title="بخش‌های بیمارستان" icon={Building2} description="بخش‌های قابل انتخاب هنگام پذیرش و انتقال بیمار"/>
-    <DataTable title="فهرست بخش‌ها" description="نام و کد ثبت‌شدهٔ هر بخش" icon={Building2} rows={rows} rowKey={d=>d.id}
-      columns={[{key:"name",header:"نام بخش",cell:d=>departmentName(rows,d.id)},
-        {key:"code",header:"کد بخش",cell:d=><bdi>{d.code}</bdi>}]}
+    <DataTable tableId="departments" title="فهرست بخش‌ها" description="نام و کد ثبت‌شدهٔ هر بخش" icon={Building2} rows={rows} rowKey={d=>d.id}
+      columns={[{key:"name",value:d=>departmentName(rows,d.id),cell:d=>departmentName(rows,d.id)},
+        {key:"code",cell:d=><bdi>{d.code}</bdi>}]}
       loading={query.isPending} error={query.error?.message} onRetry={()=>query.refetch()} emptyText="بخشی ثبت نشده است"/>
   </div>;
 }
